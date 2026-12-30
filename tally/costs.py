@@ -20,7 +20,7 @@ def price_of(r, prices=CONFIG.get("prices") or {}) -> float | None:
     """The job's tokens at the list prices in the settings: dollars for a million tokens of input, five-minute
     and one-hour cache writes, cache reads, and output. None without a price or a count, or when a longer prompt has its own price ("name over 100000")
     and the job had prompts on both sides."""
-    if r.get("kind") == "cloud thread" and isinstance(r.get("price"), (int, float)):
+    if r.get("kind") in ("cloud thread", "API call") and isinstance(r.get("price"), (int, float)):
         return r["price"]  # what the thread itself gives, each request at its own rate
     name, use = r.get("model") or "", [r.get(k) for k in ("input", "cache_write", "cache_write_1h", "cached", "output")]
     if not all(isinstance(n, (int, float)) for n in use):

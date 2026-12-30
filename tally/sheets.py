@@ -165,14 +165,19 @@ def sessions(since, records, cached) -> list:
 def build(records, since, cached=False) -> tuple:
     rows = sorted(count_once(records.values()), key=lambda r: r["start"], reverse=True)
     deploys = [cells(r, [r["env"], r["repo"], r.get("version", UNKNOWN), bullets(r.get("what") or [])]) for r in rows if r["kind"] == "deploy"]
-    work = [cells(r, [r["kind"], r.get("job", ""), r.get("outcome", ""), r["repo"], bullets(r.get("what") or [])]) for r in rows if r["kind"] not in ("deploy", "step")]
+    work = [cells(r, [r["kind"], r.get("job", ""), r.get("outcome", ""), r["repo"], bullets(r.get("what") or [])]) for r in rows if r["kind"] not in ("deploy", "step", "API call")]
+    api = [[f"{datetime.fromtimestamp(r['start'], ZONE):%m/%d/%Y}", r.get("job", ""), bullets(r.get("what") or []), r.get("model", ""), r.get("tier", ""), r.get("calls", ""),
+            r.get("input", ""), r.get("cached", ""), r.get("cache_write", ""), r.get("output", ""), f"${r['price']:.4f}", r.get("grant", ""), r.get("result", "")]
+           for r in rows if r["kind"] == "API call"]
     passed = green(rows)
     steps = [step_cells(r, passed) for r in rows if r["kind"] == "step"]
     xlsx(OUT / "Timing.xlsx", [
         ("Steps", STEPS, steps),
         ("Deploys", COMMON + [("Environment", 10), ("Repo", 16), ("Version", 10), ("What shipped", 55)] + DETAIL, deploys),
         ("Timed work", COMMON + [("Type", 14), ("Kind of job", 12), ("How it held up", 18), ("Repo", 16), ("What was done", 55)] + DETAIL, work),
+        ("API", [("Date", 11), ("Kind of job", 16), ("Step", 44), ("Model", 20), ("Tier", 9), ("Calls", 7), ("New input tokens", 11), ("Cached tokens", 11),
+                 ("Cache writes", 11), ("Output tokens", 11), ("Cost", 10), ("Paid by", 24), ("Result", 14)], api),
         ("Sessions", [("Last activity", 20), ("Tool", 8), ("Thread", 34), ("Session id", 38), ("Models", 24), ("Input tokens", 11),
                       ("Cache writes", 11), ("Cache reads", 13), ("Output tokens", 11), ("Cost at list price", 11)], sessions(since, records, cached)),
         ("Notes", [("Notes", 100)], [[n] for n in NOTES])])
-    return len(deploys), len(work) + len(steps)
+    return len(deploys), len(work) + len(steps) + len(api)

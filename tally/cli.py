@@ -12,6 +12,7 @@ import sys
 import time
 from typing import Optional
 
+from . import api
 from . import health, look, losses, service
 from .arguments import options, parser
 from .claude import claude_file
@@ -99,6 +100,8 @@ def log_sources(home=HOME) -> list:
     sources = [(claude_file, f) for f in glob.glob(str(claude / "projects/**/*.jsonl"), recursive=True) if "claude-mem-observer" not in f]
     for folder in ("sessions", "archived_sessions"):
         sources += [(codex_file, f) for f in glob.glob(str(codex / folder / "**/*.jsonl"), recursive=True)]
+    if home == HOME and api.log_path() and os.path.exists(api.log_path()):
+        sources.append((api.parse, api.log_path()))
     return sources
 
 
@@ -129,6 +132,9 @@ def dispatch(argv=None) -> int:
         return 0
     if name == "report":
         return report(rest)
+    if name == "credits":
+        options("credits").parse_args(rest)
+        return api.credits()
     if name == "losses":
         return losses.main(rest)
     if name == "list":

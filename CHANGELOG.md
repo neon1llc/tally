@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Claude API calls from a cost log (`api_log`) show on an API sheet, and `tally credits` shows what is left of each credit grant and when it expires.
 - A record of timed work: Claude Code and Codex jobs, commands run under `tally run`, GitHub Actions runs, and deploys, kept in one append-only file with a backup.
 - `tally run` keeps a command's exit code, signals, input, and output unchanged, and removes secrets from what it saves.
 - `tally watch` shows new rows within seconds. `tally health` restarts a stopped or stuck refresh, then reports it.

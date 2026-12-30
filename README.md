@@ -59,6 +59,7 @@ tally service install
 | `tally report` | Totals by kind of work, repository, deploy, and model. `--since YYYY-MM-DD` sets the start. |
 | `tally losses` | Time that went to failed and redone work, and the quiet gaps, for the last 24 hours. `--since` and `--until` set another stretch. |
 | `tally add` | Adds rows of your own from standard input: one JSON object per line, with `id`, `start`, and `end`. |
+| `tally credits` | Claude API cost from your cost log, and what is left of each credit grant. |
 | `tally service` | Keeps the record current in the background: `install`, `uninstall`, or `status`. |
 | `tally watch` | Does the same in this terminal, until you stop it. |
 | `tally health` | Exits 1 if the last refresh failed or is old. |

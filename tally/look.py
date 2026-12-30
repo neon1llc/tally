@@ -21,7 +21,7 @@ from .store import (
 )
 
 KNOWN = {"clones_dir", "command_wrappers", "data_dir", "deploy_jobs", "env_vars", "github_org", "github_owner", "github_token_file", "heartbeat",
-         "launchd_label", "location", "model_order", "prices", "push", "queue", "session_url", "timezone"}
+         "launchd_label", "location", "model_order", "prices", "api_log", "grants", "push", "queue", "session_url", "timezone"}
 
 
 def newest(most=20) -> int:

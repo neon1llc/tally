@@ -52,6 +52,24 @@ A model that costs more for a long prompt gets a second entry:
 
 These numbers only show the shape. Take real ones from your provider's price list. The spreadsheet's Sessions sheet has costs without this setting if [`ccusage`](https://github.com/ryoppippi/ccusage) is installed.
 
+## API cost and credits
+
+| Setting | What it does | Default |
+|---|---|---|
+| `api_log` | A file your scripts add one JSON line to for each Claude API call: `id`, `at`, `job`, `step`, `batch`, `model`, `tier`, `input`, `cached`, `cache_write`, `cache_write_1h`, `output`, `price` in dollars, `result`, `session`. No prompts or keys. | none |
+| `grants` | Credit grants you have, each with `name`, `amount`, `expires`, and if wanted `from` and `used` (spent before the log began). | none |
+
+The calls appear on the API sheet. `tally credits` shows what is left of each grant:
+
+```json
+{
+  "api_log": "~/.local/state/tally/api-calls.jsonl",
+  "grants": [{ "name": "monthly credit", "amount": 50, "expires": "2027-02-01" }]
+}
+```
+
+The Claude API reports cost but not credit balances or expiry dates, so this is your entered amounts less the logged cost, charged to the grant that expires first. The billing page of the Console is the record. A grant that renews needs a new entry.
+
 ## Less common
 
 | Setting | What it does |

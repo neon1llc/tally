@@ -12,6 +12,7 @@ COMMANDS = {
     "run": "time a command and record it: tally run -- make test",
     "list": "the newest rows",
     "report": "totals by kind of work, repository, deploy, and model",
+    "credits": "Claude API cost, and what is left of each credit grant",
     "losses": "time that went to failed and redone work",
     "add": "add rows of your own: one JSON object per line on standard input",
     "service": "keep the record current in the background: install, uninstall, or status",
