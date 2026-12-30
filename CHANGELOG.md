@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `tally usage --since` gives tokens by thread, model and effort since a moment, with a thread that changed model, and its helpers, each on their own line.
 - Claude API calls from a cost log (`api_log`) show on an API sheet, and `tally credits` shows what is left of each credit grant and when it expires.
 - A record of timed work: Claude Code and Codex jobs, commands run under `tally run`, GitHub Actions runs, and deploys, kept in one append-only file with a backup.
 - `tally run` keeps a command's exit code, signals, input, and output unchanged, and removes secrets from what it saves.

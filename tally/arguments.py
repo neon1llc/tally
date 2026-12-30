@@ -14,6 +14,7 @@ COMMANDS = {
     "report": "totals by kind of work, repository, deploy, and model",
     "credits": "Claude API cost, and what is left of each credit grant",
     "losses": "time that went to failed and redone work",
+    "usage": "tokens by thread and model since a moment",
     "add": "add rows of your own: one JSON object per line on standard input",
     "service": "keep the record current in the background: install, uninstall, or status",
     "watch": "the same in this terminal, until you stop it",

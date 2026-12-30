@@ -13,7 +13,7 @@ import time
 from typing import Optional
 
 from . import api
-from . import health, look, losses, service
+from . import health, look, losses, service, usage
 from .arguments import options, parser
 from .claude import claude_file
 from .codex import codex_file
@@ -137,6 +137,8 @@ def dispatch(argv=None) -> int:
         return api.credits()
     if name == "losses":
         return losses.main(rest)
+    if name == "usage":
+        return usage.main(rest)
     if name == "list":
         p = options("list")
         p.add_argument("-n", type=int, default=20, metavar="ROWS", help="how many (default 20)")
