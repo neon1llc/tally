@@ -38,6 +38,12 @@ class Usage(unittest.TestCase):
         self.assertEqual([(m, g["output"], g["note"]) for _, m, _, _, g in lines], [("new", 70, "no total from before; includes earlier work")])
         self.assertIn("new", show(lines, 2 * H))
 
+    def test_a_model_the_thread_took_up_later_is_measured_from_its_other_totals(self):
+        rows = [total("old", 1 * H, 500, session="s"), total("new", 3 * H, 70, session="s")]
+        lines = usage({r["id"]: r for r in rows}, {r["id"]: [r] for r in rows}, 2 * H)
+        self.assertEqual([(m, g["output"]) for _, m, _, _, g in lines], [("new", 70)])
+        self.assertIn("since its total of", lines[0][-1]["note"])
+
     def test_a_thread_started_after_the_moment_needs_no_note(self):
         self.assertEqual(cloud_since([total("new", 3 * H, 70, start=2.5 * H)], 2 * H)[3], "")
 

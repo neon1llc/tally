@@ -40,13 +40,16 @@ def fresh(r) -> dict:
     return got
 
 
-def cloud_since(copies, since) -> tuple:
+def cloud_since(copies, since, others=None) -> tuple:
     """What a cloud thread's model used after `since`: (counts, price, the total it is measured from, a note).
-    The base is the last copy whose thread had not worked past `since`."""
+    The base is the last copy whose thread had not worked past `since`. `others` is when the thread's totals for
+    its other models were last written before `since`: a model with no total then had used nothing by then."""
     last = copies[-1]
     base = next((c for c in reversed(copies) if c["end"] <= since), None)
     if base is None and last["start"] >= since:
         return fresh(last), last.get("price"), None, ""
+    if base is None and others:
+        return fresh(last), last.get("price"), others, f"since its total of {datetime.fromtimestamp(others, ZONE):%m/%d %I:%M %p}"
     if base is None:
         return fresh(last), last.get("price"), None, "no total from before; includes earlier work"
     now, then = fresh(last), fresh(base)
@@ -58,12 +61,17 @@ def cloud_since(copies, since) -> tuple:
 def usage(newest, copies, since) -> list:
     """One line per thread, model, effort and kind of worker, biggest output first."""
     groups = defaultdict(lambda: dict(rows=0, time=0.0, price=0.0, priced=True, note="", first=None, last=None))
+    told = defaultdict(float)  # cloud session -> when any of its models' totals was last written before `since`
+    for held in copies.values():
+        for c in held:
+            if c["end"] <= since and c.get("session"):
+                told[c.get("session")] = max(told[c.get("session")], c["end"])
     for r in count_once(list(newest.values())):
         kind = r.get("kind")
         if kind == "cloud thread":
             if r["end"] <= since or r["id"] not in copies:
                 continue
-            used, price, _, note = cloud_since(copies[r["id"]], since)
+            used, price, _, note = cloud_since(copies[r["id"]], since, told.get(r.get("session")))
             if not any(used.get(k) for k in COUNTS):
                 continue
             spent, begun = None, max(r["start"], since)
