@@ -102,7 +102,7 @@ def credits() -> int:
         print(f"\n{'grant':<28}{'amount':>10}{'left':>10}  expires")
     for g in left:
         days = int((g["end"] - now) // 86400)
-        print(f"{g['name'][:27]:<28}{f'${float(g['amount']):.2f}':>10}{f'${max(0, g['left']):.2f}':>10}  "
+        print(f"{g['name'][:27]:<28}{'${:.2f}'.format(float(g['amount'])):>10}{'${:.2f}'.format(max(0, g['left'])):>10}  "
               f"{datetime.fromtimestamp(g['end'], ZONE):%m/%d/%Y} ({'expired' if now >= g['end'] else f'{days} days'})")
     other = sum(c["price"] for c in found if OTHER in c["grant"])
     if left and other:
