@@ -1,0 +1,70 @@
+# .github/workflows/check.yml - Tests, an install, and a secret scan on every change.
+
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# A newer push to a pull request replaces its older checks
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        python: ["3.9", "3.12", "3.14"]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m unittest discover -s tests
+      - name: Install it and use it as a new user would
+        run: |
+          python -m pip install .
+          tally --version
+          tally
+          tally run --note "First run" -- true
+          tally list | grep "First run"
+          tally report
+          tally doctor
+      - name: Install, check, and remove the background service
+        if: runner.os == 'macOS'
+        run: |
+          tally service install
+          sleep 5
+          tally service status
+          tally service uninstall
+
+  # Use the MIT-licensed Gitleaks CLI directly, avoiding an action dependency and write permissions
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version: stable
+      - name: Install Gitleaks
+        run: |
+          go install github.com/zricethezav/gitleaks/v8@v8.30.1
+      - name: Scan repository files
+        run: |
+          "$(go env GOPATH)/bin/gitleaks" dir --no-banner --redact --exit-code 1 .

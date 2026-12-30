@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tally"
+dynamic = ["version"]
+description = "Records how long coding sessions, commands, and deploys took"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.9"
+keywords = ["claude-code", "codex", "deploys", "developer-tools", "github-actions", "time-tracking"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Operating System :: MacOS",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Topic :: Software Development",
+]
+
+[project.urls]
+Homepage = "https://github.com/neon1llc/tally"
+Changelog = "https://github.com/neon1llc/tally/blob/main/CHANGELOG.md"
+Issues = "https://github.com/neon1llc/tally/issues"
+
+[project.scripts]
+tally = "tally.cli:main"
+
+[tool.setuptools]
+packages = ["tally"]
+
+[tool.setuptools.dynamic]
+version = { attr = "tally.__version__" }
